@@ -19,6 +19,7 @@ public:
 
     static BT::PortsList providedPorts();
 
+    BT::NodeStatus onStart() override;
     bool prepareGoal(GoalType& goal) override;
     BT::NodeStatus onResult( const ResultType& res) override;
 

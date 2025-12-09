@@ -23,6 +23,35 @@ BT::PortsList TpoPosesRosActionNode::providedPorts() {
     
 }
 
+BT::NodeStatus TpoPosesRosActionNode::onStart()
+{
+    unsigned msec = getInput<unsigned>("timeout").value();
+    msec = (msec >= 500) ? msec : 500;
+    ros::Duration timeout(static_cast<double>(msec) * 1e-3);
+
+    if( !action_client_->waitForServer(timeout) ){
+        return onFailedRequest(MISSING_SERVER);
+    }
+    
+    GoalType goal;
+    if( !prepareGoal(goal) )
+    {
+        return onFailedRequest(PREPARE_GOAL_FAIL);
+    }
+
+    if (goal.target_poses.size() == 1) {
+        if (std::abs(goal.target_poses.at(0).pose.position.x) < 0.001 && 
+            std::abs(goal.target_poses.at(0).pose.position.y) < 0.001 && 
+            std::abs(goal.target_poses.at(0).pose.position.z) < 0.001) {
+            return BT::NodeStatus::SUCCESS;
+        }
+    }
+
+    action_client_->sendGoal(goal);
+    
+    return BT::NodeStatus::RUNNING;
+}
+
 bool TpoPosesRosActionNode::prepareGoal(GoalType& goal) {
 
     const std::string frame_id = getInput<std::string>("goal_frame_id").value();
