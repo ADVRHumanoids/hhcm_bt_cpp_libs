@@ -45,6 +45,7 @@ catkin_package(
     ${PROJECT_NAME}_FrankaGripperGraspRosActionNode 
     ${PROJECT_NAME}_SetStringRosClientNode
     ${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
+    ${PROJECT_NAME}_EmptySrvRosClientNode
     ${PROJECT_NAME}_SetStringRosServerHandler
     ${PROJECT_NAME}_TwistRosPubNode 
     ${PROJECT_NAME}_JointVelRosPubNode 
@@ -153,6 +154,15 @@ target_link_libraries(${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
     BT::behaviortree_cpp
 )
 add_dependencies(${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode ${catkin_EXPORTED_TARGETS})
+
+add_library(${PROJECT_NAME}_EmptySrvRosClientNode
+    src/EmptySrvRosClientNode.cpp
+)
+target_link_libraries(${PROJECT_NAME}_EmptySrvRosClientNode
+    ${catkin_LIBRARIES}
+    BT::behaviortree_cpp
+)
+add_dependencies(${PROJECT_NAME}_EmptySrvRosClientNode ${catkin_EXPORTED_TARGETS})
 
 
 add_library(${PROJECT_NAME}_SetStringRosServerHandler
