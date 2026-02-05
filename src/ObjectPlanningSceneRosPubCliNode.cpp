@@ -233,7 +233,13 @@ bool ObjectPlanningSceneRosPubCliNode::checkForUpdated() {
         collision_detection::AllowedCollision::Type allowed_collision_type;
         for (const auto& it: allowed_collisions_robot) {
             if (! acm.hasEntry(it, obj_id)) {
-                std::cout << " acm not entry" << std::endl;
+                std::cout << it << ", " << obj_id <<" pair not present in the acm entry, entries are:" << std::endl;
+                std::vector<std::string> entries;
+                acm.getAllEntryNames(entries);
+                for(const auto &entry : entries) {
+                    std::cout << entry << ", ";
+                }
+                std::cout << std::endl;
 
                 return false;
             }
@@ -269,7 +275,13 @@ bool ObjectPlanningSceneRosPubCliNode::checkForUpdated() {
         collision_detection::AllowedCollision::Type allowed_collision_type;
         for (const auto& it: allowed_collisions_world) {
             if (! acm.hasEntry(it, obj_id)) {
-                std::cout << " acm not entry" << std::endl;
+                std::cout << it << ", " << obj_id <<" pair not present in the acm entry, entries are:" << std::endl;
+                std::vector<std::string> entries;
+                acm.getAllEntryNames(entries);
+                for(const auto &entry : entries) {
+                    std::cout << entry << ", ";
+                }
+                std::cout << std::endl;
 
                 return false;
             }
