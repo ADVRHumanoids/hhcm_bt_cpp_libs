@@ -10,7 +10,8 @@
 namespace BT
 {
     
-    template <> tf2::Transform convertFromString(StringView str)
+    template <> inline
+    tf2::Transform convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("Empty String, expected these formats: 'x, y, z, x_rot, y_rot, z_rot, w_rot' OR 'x, y, z' OR 'x, y, z, roll, pitch, yaw' OR 'x_rot, y_rot, z_rot, w_rot' OR a single character (eg '0') for identity transformation.");
@@ -55,7 +56,8 @@ namespace BT
         return tf;
     }
     
-    template <> inline tf2::Stamped<tf2::Transform> convertFromString(StringView str)
+    template <> inline 
+    tf2::Stamped<tf2::Transform> convertFromString(StringView str)
     {
 
         if (str.size() == 0) {
@@ -100,6 +102,20 @@ namespace BT
         
         return tf;
     }
+
+    template <> inline
+    std::string toStr(const tf2::Stamped<tf2::Transform>& transform)
+    {
+        const auto& t = transform;
+
+        return std::format(
+            "[stamp: {:.3f}s, xyz: {:.3f}, {:.3f}, {:.3f}, xyzw: {:.3f}, {:.3f}, {:.3f}, {:.3f}]",
+            tf2_ros::toRclcpp(t.stamp_).seconds(),
+            t.getOrigin().x(), t.getOrigin().y(), t.getOrigin().z(),
+            t.getRotation().x(), t.getRotation().y(), t.getRotation().z(), t.getRotation().w()
+        );
+    }
+
     
 } // end namespace BT
 

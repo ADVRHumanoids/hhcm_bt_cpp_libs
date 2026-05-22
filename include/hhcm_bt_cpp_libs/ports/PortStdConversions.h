@@ -7,27 +7,28 @@
 namespace BT
 {
 
-    template <>
-    std::vector<std::string> convertFromString<std::vector<std::string>>(StringView str)
-    {
-        auto parts = splitString(str, ';');
-        std::vector<std::string> output;
-        output.reserve(parts.size());
+    //This is not part of standard BT.CPP, not necessary anymore here?
+    // template <> inline
+    // std::vector<std::string> convertFromString<std::vector<std::string>>(StringView str)
+    // {
+    //     auto parts = splitString(str, ';');
+    //     std::vector<std::string> output;
+    //     output.reserve(parts.size());
 
-        for(StringView& part : parts)
-        {
-            part.remove_prefix(std::min(part.find_first_not_of(" "), part.size()));
-            part.remove_prefix(std::min(part.find_first_not_of("\n"), part.size()));
-            part.remove_prefix(std::min(part.find_first_not_of("\t"), part.size()));
-            part.remove_suffix(part.size() - std::min(part.find_last_not_of(" "), part.size()) - 1);
-            part.remove_suffix(part.size() - std::min(part.find_last_not_of("\n"), part.size()) - 1);
-            part.remove_suffix(part.size() - std::min(part.find_last_not_of("\t"), part.size()) - 1);
-            output.push_back(convertFromString<std::string>(part));
-        }
-        return output;
-    }
+    //     for(StringView& part : parts)
+    //     {
+    //         part.remove_prefix(std::min(part.find_first_not_of(" "), part.size()));
+    //         part.remove_prefix(std::min(part.find_first_not_of("\n"), part.size()));
+    //         part.remove_prefix(std::min(part.find_first_not_of("\t"), part.size()));
+    //         part.remove_suffix(part.size() - std::min(part.find_last_not_of(" "), part.size()) - 1);
+    //         part.remove_suffix(part.size() - std::min(part.find_last_not_of("\n"), part.size()) - 1);
+    //         part.remove_suffix(part.size() - std::min(part.find_last_not_of("\t"), part.size()) - 1);
+    //         output.push_back(convertFromString<std::string>(part));
+    //     }
+    //     return output;
+    // }
 
-    template <>
+    template <> inline
     std::array<double, 3> convertFromString<std::array<double, 3>>(StringView str)
     {
         auto parts = splitString(str, ';');
@@ -48,7 +49,7 @@ namespace BT
         return output;
     }
 
-    template <>
+    template <> inline
     std::vector<std::array<double, 3>> convertFromString<std::vector<std::array<double, 3>>>(StringView str)
     {
         auto parts = splitString(str, ';');
@@ -77,7 +78,7 @@ namespace BT
         return output;
     }    
 
-    template <>
+    template <> inline
     std::vector<float> convertFromString<std::vector<float>>(StringView str)
     {
         auto parts = splitString(str, ';');
@@ -99,8 +100,8 @@ namespace BT
         return output;
     }
 
-    //string must be in seconds
-    template <> inline std::vector<std::vector<double>> convertFromString(StringView str)
+    template <> inline 
+    std::vector<std::vector<double>> convertFromString(StringView str)
     {
         
         auto parts = splitString(str, ';');
@@ -122,7 +123,7 @@ namespace BT
         return output;
     }    
 
-    template <>
+    template <> inline
     std::string toStr(const std::vector<std::vector<double>>& input) 
     {
         std::string output;
@@ -148,7 +149,7 @@ namespace BT
         return output;
     }
 
-    template <>
+    template <> inline
     std::string toStr(const std::vector<std::string>& input) 
     {
         std::string output;
@@ -165,7 +166,7 @@ namespace BT
         return output;
     }
 
-    template <>
+    template <> inline
     std::string toStr(const std::array<double, 3>& input) 
     {
         std::string output;
@@ -182,7 +183,7 @@ namespace BT
         return output;
     }
 
-    template <>
+    template <> inline
     std::string toStr(const std::vector<float>& input) 
     {
         std::string output;
@@ -199,7 +200,7 @@ namespace BT
         return output;
     }
 
-    template <>
+    template <> inline
     std::string toStr(const std::vector<std::array<double,3>>& input) 
     {
         std::string output;

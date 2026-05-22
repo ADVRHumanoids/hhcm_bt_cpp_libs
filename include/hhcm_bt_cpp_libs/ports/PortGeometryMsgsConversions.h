@@ -2,19 +2,19 @@
 #define HHCM_BT_CPP_LIBS_PORT_GEOMETRY_MSGS_CONVERSIONS
 
 #include <behaviortree_cpp/basic_types.h> //for stringview
-#include <geometry_msgs/Vector3.h>
-#include <geometry_msgs/Point.h>
-#include <geometry_msgs/Quaternion.h>
-#include <geometry_msgs/TransformStamped.h>
-#include <geometry_msgs/Pose.h>
+#include <geometry_msgs/msg/Vector3.hpp>
+#include <geometry_msgs/msg/Point.hpp>
+#include <geometry_msgs/msg/Quaternion.hpp>
+#include <geometry_msgs/msg/TransformStamped.hpp>
+#include <geometry_msgs/msg/Pose.hpp>
 
-#include <tf2/transform_datatypes.h>
-#include <tf2/LinearMath/Transform.h>
+#include <tf2/transform_datatypes.hpp>
+#include <tf2/LinearMath/Transform.hpp>
 
 // Template specialization to converts a string to geometry_msgs::transformStamped.
 namespace BT
 {
-    template <> inline geometry_msgs::Vector3 convertFromString(StringView str)
+    template <> inline geometry_msgs::msg::Vector3 convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("empty stringview");
@@ -28,7 +28,7 @@ namespace BT
             throw RuntimeError(err_str);
         }
         else{
-            geometry_msgs::Vector3 output;
+            geometry_msgs::msg::Vector3 output;
             output.x = convertFromString<double>(parts[0]);
             output.y = convertFromString<double>(parts[1]);
             output.z = convertFromString<double>(parts[2]);
@@ -37,7 +37,7 @@ namespace BT
         }
     }    
     
-    template <> inline geometry_msgs::Point convertFromString(StringView str)
+    template <> inline geometry_msgs::msg::Point convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("empty stringview");
@@ -51,7 +51,7 @@ namespace BT
             throw RuntimeError(err_str);
         }
         else{
-            geometry_msgs::Point output;
+            geometry_msgs::msg::Point output;
             output.x = convertFromString<double>(parts[0]);
             output.y = convertFromString<double>(parts[1]);
             output.z = convertFromString<double>(parts[2]);
@@ -60,7 +60,7 @@ namespace BT
         }
     }
 
-    template <> inline geometry_msgs::Quaternion convertFromString(StringView str)
+    template <> inline geometry_msgs::msg::Quaternion convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("empty stringview");
@@ -74,7 +74,7 @@ namespace BT
             throw RuntimeError(err_str);
         }
         else{
-            geometry_msgs::Quaternion output;
+            geometry_msgs::msg::Quaternion output;
             output.x = convertFromString<double>(parts[0]);
             output.y = convertFromString<double>(parts[1]);
             output.z = convertFromString<double>(parts[2]);
@@ -85,7 +85,7 @@ namespace BT
     }
 
 
-    template <> inline geometry_msgs::TransformStamped convertFromString(StringView str)
+    template <> inline geometry_msgs::msg::TransformStamped convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("empty stringview");
@@ -100,7 +100,7 @@ namespace BT
             throw RuntimeError(err_str);
         }
         else{
-            geometry_msgs::TransformStamped output;
+            geometry_msgs::msg::TransformStamped output;
             output.header.seq = 0; //nobody use this anymore
             output.header.stamp.sec = 0;
             output.header.stamp.nsec = 0;
@@ -119,7 +119,7 @@ namespace BT
         }
     }
 
-    template <> inline geometry_msgs::Pose convertFromString(StringView str)
+    template <> inline geometry_msgs::msg::Pose convertFromString(StringView str)
     {
         if (str.size() == 0) {
             throw RuntimeError("empty stringview");
@@ -133,7 +133,7 @@ namespace BT
             throw RuntimeError(err_str);
         }
         else{
-            geometry_msgs::Pose output;
+            geometry_msgs::msg::Pose output;
             output.position.x = convertFromString<double>(parts[0]);
             output.position.y = convertFromString<double>(parts[1]);
             output.position.z = convertFromString<double>(parts[2]);
@@ -147,14 +147,14 @@ namespace BT
     } 
 
     template <>
-    std::vector<geometry_msgs::Pose> convertFromString<std::vector<geometry_msgs::Pose>>(StringView str)
+    std::vector<geometry_msgs::msg::Pose> convertFromString<std::vector<geometry_msgs::msg::Pose>>(StringView str)
     {
         auto parts = splitString(str, ';');
-        std::vector<geometry_msgs::Pose> output;
+        std::vector<geometry_msgs::msg::Pose> output;
         output.reserve(parts.size());
         for(const StringView& part : parts)
         {
-            output.push_back(convertFromString<geometry_msgs::Pose>(part));
+            output.push_back(convertFromString<geometry_msgs::msg::Pose>(part));
         }
         return output;
     } 

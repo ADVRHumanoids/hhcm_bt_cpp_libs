@@ -1,15 +1,15 @@
-#ifndef HHCM_BT_CPP_LIBS_PRINT_BB_ENTRY_NODE_ARRAY_H
-#define HHCM_BT_CPP_LIBS_PRINT_BB_ENTRY_NODE_ARRAY_H
+#ifndef HHCM_BT_CPP_LIBS_PRINT_BB_ENTRY_NODE_ARRAY_3_H
+#define HHCM_BT_CPP_LIBS_PRINT_BB_ENTRY_NODE_ARRAY_3_H
 
 #include <behaviortree_cpp/action_node.h>
 
 namespace hhcm_bt {
 
-class PrintBBEntryNodeArray : public BT::SyncActionNode
+class PrintBBEntryNodeArray3 : public BT::SyncActionNode
 {
 
 public:
-    PrintBBEntryNodeArray(const std::string& name, const BT::NodeConfig& config)
+    PrintBBEntryNodeArray3(const std::string& name, const BT::NodeConfig& config)
         : BT::SyncActionNode(name, config)
     {}
     

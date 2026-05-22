@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4">
+  <BehaviorTree ID="tf_example">
+    <Sequence>
+      <TFToBBNode ref_frame="world"
+                  target_frame="drone0/base_link"
+                  transform="{w_T_b}"/>
+      <TFFromBBNode transform="{w_T_b}"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Action ID="TFFromBBNode"
+            editable="true">
+      <input_port name="transform"
+                  type="tf2::Stamped&lt;tf2::Transform&gt;"/>
+    </Action>
+    <Action ID="TFToBBNode"
+            editable="true">
+      <input_port name="ref_frame"
+                  type="std::string"/>
+      <input_port name="target_frame"
+                  type="std::string"/>
+      <output_port name="transform"
+                   type="tf2::Stamped&lt;tf2::Transform&gt;"/>
+    </Action>
+  </TreeNodesModel>
+
+</root>

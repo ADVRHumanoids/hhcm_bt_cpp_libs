@@ -1,85 +1,26 @@
 cmake_minimum_required(VERSION 3.10.2)
 project(hhcm_bt_cpp_libs)
 
-add_compile_options(-std=c++17)
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 20)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-find_package(catkin REQUIRED
-    roscpp
-    rospy
-    geometry_msgs
-    control_msgs
-    tf2_ros
-    tf2_msgs
-    xbot_msgs
-    tpo_msgs
-    franka_gripper
-    moveit_msgs
-    moveit_core
-    hiros_xsens_mtw_wrapper
-)
+# find dependencies
+find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
 
 find_package(behaviortree_cpp REQUIRED)
+find_package(Eigen3 REQUIRED)
 
-## Uncomment this if the package has a setup.py. This macro ensures
-## modules and global scripts declared therein get installed
-## See http://ros.org/doc/api/catkin/html/user_guide/setup_dot_py.html
-# catkin_python_setup()
-
-
-###################################
-## catkin specific configuration ##
-###################################
-## The catkin_package macro generates cmake config files for your package
-## Declare things to be passed to dependent projects
-## INCLUDE_DIRS: uncomment this if your package contains header files
-## LIBRARIES: libraries you create in this project that dependent projects also need
-## CATKIN_DEPENDS: catkin_packages dependent projects also need
-## DEPENDS: system dependencies of this project that dependent projects also need
-catkin_package(
-   INCLUDE_DIRS include
-   LIBRARIES 
-    ${PROJECT_NAME}_TF 
-    ${PROJECT_NAME}_TFHandler 
-    ${PROJECT_NAME}_TFReaderNode 
-    ${PROJECT_NAME}_GripperCommandRosActionNode 
-    ${PROJECT_NAME}_FrankaGripperGraspRosActionNode 
-    ${PROJECT_NAME}_SetStringRosClientNode
-    ${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
-    ${PROJECT_NAME}_EmptySrvRosClientNode
-    ${PROJECT_NAME}_SetStringRosServerHandler
-    ${PROJECT_NAME}_TwistRosPubNode 
-    ${PROJECT_NAME}_JointVelRosPubNode 
-    ${PROJECT_NAME}_TwistRosContinuosPubNode 
-    ${PROJECT_NAME}_CheckStillTransform 
-    ${PROJECT_NAME}_CheckClosestFrame
-    ${PROJECT_NAME}_CheckClosestFramePub
-    ${PROJECT_NAME}_CheckGripperGrasp
-    ${PROJECT_NAME}_CheckJointsLimits
-    ${PROJECT_NAME}_CheckJointLimit
-    ${PROJECT_NAME}_StringRosSubHandler
-    ${PROJECT_NAME}_TpoPosesRosActionNode 
-    ${PROJECT_NAME}_TpoJointPositionRosActionNode 
-    ${PROJECT_NAME}_TFToTpoPoses
-    ${PROJECT_NAME}_SetTpoPosesParams
-    ${PROJECT_NAME}_ObjectPlanningSceneRosClientNode
-    ${PROJECT_NAME}_ObjectPlanningSceneRosPubNode
-    ${PROJECT_NAME}_ObjectPlanningSceneRosPubCliNode
-    ${PROJECT_NAME}_ObjectComputeGraspingOffset
-  CATKIN_DEPENDS 
-    roscpp
-    rospy
-    geometry_msgs
-    control_msgs
-    tf2_ros
-    tf2_msgs
-    xbot_msgs
-    tpo_msgs
-    moveit_msgs
-    moveit_core
-    franka_gripper
-  DEPENDS 
-    behaviortree_cpp
-)
 
 ###########
 ## Build ##
@@ -92,329 +33,82 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
-add_library(${PROJECT_NAME}_TF
-    src/TF.cpp
+add_library(${PROJECT_NAME}_TF SHARED
+    src/handlers/TF.cpp
+    src/handlers/TFHandler.cpp
 )
-target_link_libraries(${PROJECT_NAME}_TF
-    ${catkin_LIBRARIES}
+ament_target_dependencies(${PROJECT_NAME}_TF
+    rclcpp
+    tf2
+    tf2_ros
+    tf2_geometry_msgs
 )
-add_dependencies(${PROJECT_NAME}_TF ${catkin_EXPORTED_TARGETS})
+target_include_directories(${PROJECT_NAME}_TF
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
 
-add_library(${PROJECT_NAME}_TFHandler
-    src/TFHandler.cpp
+
+add_library(${PROJECT_NAME}_TF_node SHARED
+    src/nodes/TFNode.cpp
 )
-target_link_libraries(${PROJECT_NAME}_TFHandler 
-    ${catkin_LIBRARIES}
+target_link_libraries(${PROJECT_NAME}_TF_node
+    behaviortree_cpp::behaviortree_cpp
     ${PROJECT_NAME}_TF
 )
-add_dependencies(${PROJECT_NAME}_TFHandler ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TFReaderNode
-    src/TFReaderNode.cpp
+target_include_directories(${PROJECT_NAME}_TF_node
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
-target_link_libraries(${PROJECT_NAME}_TFReaderNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-    ${PROJECT_NAME}_TF
-)
-add_dependencies(${PROJECT_NAME}_TFReaderNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_GripperCommandRosActionNode
-    src/GripperCommandRosActionNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_GripperCommandRosActionNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_GripperCommandRosActionNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_FrankaGripperGraspRosActionNode
-    src/FrankaGripperGraspRosActionNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_FrankaGripperGraspRosActionNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_FrankaGripperGraspRosActionNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_SetStringRosClientNode
-    src/SetStringRosClientNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_SetStringRosClientNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_SetStringRosClientNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
-    src/ResetOrientationXSensWrapperRosClientNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_EmptySrvRosClientNode
-    src/EmptySrvRosClientNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_EmptySrvRosClientNode
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_EmptySrvRosClientNode ${catkin_EXPORTED_TARGETS})
-
-
-add_library(${PROJECT_NAME}_SetStringRosServerHandler
-    src/SetStringRosServerHandler.cpp
-)
-target_link_libraries(${PROJECT_NAME}_SetStringRosServerHandler 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_SetStringRosServerHandler ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TwistRosContinuosPubNode
-    src/TwistRosContinuosPubNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_TwistRosContinuosPubNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_TwistRosContinuosPubNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TwistRosPubNode
-    src/TwistRosPubNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_TwistRosPubNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_TwistRosPubNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_JointVelRosPubNode
-    src/JointVelRosPubNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_JointVelRosPubNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_JointVelRosPubNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckStillTransform
-    src/CheckStillTransform.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckStillTransform 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckStillTransform ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckClosestFrame
-    src/CheckClosestFrame.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckClosestFrame 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckClosestFrame ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckClosestFramePub
-    src/CheckClosestFramePub.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckClosestFramePub 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckClosestFramePub ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckGripperGrasp
-    src/CheckGripperGrasp.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckGripperGrasp 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckGripperGrasp ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckJointsLimits
-    src/CheckJointsLimits.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckJointsLimits
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckJointsLimits ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_CheckJointLimit
-    src/CheckJointLimit.cpp
-)
-target_link_libraries(${PROJECT_NAME}_CheckJointLimit
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_CheckJointLimit ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_StringRosSubHandler
-    src/StringRosSubHandler.cpp
-)
-target_link_libraries(${PROJECT_NAME}_StringRosSubHandler 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_StringRosSubHandler ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TpoPosesRosActionNode
-    src/TpoPosesRosActionNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_TpoPosesRosActionNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_TpoPosesRosActionNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TpoJointPositionRosActionNode
-    src/TpoJointPositionRosActionNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_TpoJointPositionRosActionNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_TpoJointPositionRosActionNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_TFToTpoPoses
-    src/TFToTpoPoses.cpp
-)
-target_link_libraries(${PROJECT_NAME}_TFToTpoPoses
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_TFToTpoPoses ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_SetTpoPosesParams
-    src/SetTpoPosesParams.cpp
-)
-target_link_libraries(${PROJECT_NAME}_SetTpoPosesParams
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_SetTpoPosesParams ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_ObjectPlanningSceneRosClientNode
-    src/ObjectPlanningSceneRosClientNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_ObjectPlanningSceneRosClientNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_ObjectPlanningSceneRosClientNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_ObjectPlanningSceneRosPubNode
-    src/ObjectPlanningSceneRosPubNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_ObjectPlanningSceneRosPubNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_ObjectPlanningSceneRosPubNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_ObjectPlanningSceneRosPubCliNode
-    src/ObjectPlanningSceneRosPubCliNode.cpp
-)
-target_link_libraries(${PROJECT_NAME}_ObjectPlanningSceneRosPubCliNode 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_ObjectPlanningSceneRosPubCliNode ${catkin_EXPORTED_TARGETS})
-
-add_library(${PROJECT_NAME}_ObjectComputeGraspingOffset
-    src/ObjectComputeGraspingOffset.cpp
-)
-target_link_libraries(${PROJECT_NAME}_ObjectComputeGraspingOffset 
-    ${catkin_LIBRARIES}
-    BT::behaviortree_cpp
-)
-add_dependencies(${PROJECT_NAME}_ObjectComputeGraspingOffset ${catkin_EXPORTED_TARGETS})
-
+ 
 
 #############
 ## Install ##
 #############
 
-# all install targets should use catkin DESTINATION variables
-# See http://ros.org/doc/api/catkin/html/adv_user_guide/variables.html
-
-## Mark executable scripts (Python etc.) for installation
-## in contrast to setup.py, you can choose the destination
-# catkin_install_python(PROGRAMS
-#   scripts/my_python_script
-#   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-# )
-
-## Mark executables for installation
-## See http://docs.ros.org/melodic/api/catkin/html/howto/format1/building_executables.html
-# install(TARGETS ${PROJECT_NAME}_node
-#   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-# )
-
-## Mark libraries for installation
-## See http://docs.ros.org/melodic/api/catkin/html/howto/format1/building_libraries.html
 install(
-    TARGETS 
-    ${PROJECT_NAME}_TF 
-    ${PROJECT_NAME}_TFHandler 
-    ${PROJECT_NAME}_TFReaderNode 
-    ${PROJECT_NAME}_GripperCommandRosActionNode 
-    ${PROJECT_NAME}_FrankaGripperGraspRosActionNode 
-    ${PROJECT_NAME}_SetStringRosClientNode
-    ${PROJECT_NAME}_ResetOrientationXSensWrapperRosClientNode
-    ${PROJECT_NAME}_SetStringRosServerHandler
-    ${PROJECT_NAME}_TwistRosContinuosPubNode 
-    ${PROJECT_NAME}_TwistRosPubNode
-    ${PROJECT_NAME}_JointVelRosPubNode
-    ${PROJECT_NAME}_CheckStillTransform 
-    ${PROJECT_NAME}_CheckClosestFrame
-    ${PROJECT_NAME}_CheckClosestFramePub
-    ${PROJECT_NAME}_CheckGripperGrasp
-    ${PROJECT_NAME}_CheckJointsLimits
-    ${PROJECT_NAME}_CheckJointLimit
-    ${PROJECT_NAME}_StringRosSubHandler
-    ${PROJECT_NAME}_TpoPosesRosActionNode 
-    ${PROJECT_NAME}_TpoJointPositionRosActionNode 
-    ${PROJECT_NAME}_TFToTpoPoses
-    ${PROJECT_NAME}_SetTpoPosesParams
-    ${PROJECT_NAME}_ObjectPlanningSceneRosClientNode
-    ${PROJECT_NAME}_ObjectPlanningSceneRosPubNode
-    ${PROJECT_NAME}_ObjectPlanningSceneRosPubCliNode
-    ${PROJECT_NAME}_ObjectComputeGraspingOffset
-    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    RUNTIME DESTINATION ${CATKIN_GLOBAL_BIN_DESTINATION}
+  TARGETS
+    ${PROJECT_NAME}_TF
+    ${PROJECT_NAME}_TF_node
+  EXPORT export_${PROJECT_NAME}
+  DESTINATION lib
 )
 
-## Mark cpp header files for installation
-install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-  FILES_MATCHING PATTERN "*.h"
-  PATTERN ".svn" EXCLUDE
+install(
+  DIRECTORY include/
+  DESTINATION include
 )
 
-## Mark other files for installation (e.g. launch and bag files, etc.)
-# install(FILES
-#   # myfile1
-#   # myfile2
-#   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
-# )
+install(
+  DIRECTORY utils/
+  DESTINATION share/${PROJECT_NAME}
+)
+
+install(
+  DIRECTORY xml/
+  DESTINATION share/${PROJECT_NAME}/xml
+)
+
+
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(rclcpp tf2 tf2_ros tf2_geometry_msgs sensor_msgs geometry_msgs)
+ament_export_include_directories(include)
 
 #############
-## Testing ##
+## Linters ##
 #############
 
-## Add gtest based cpp test target and link libraries
-# catkin_add_gtest(${PROJECT_NAME}-test test/test_tpo_bt.cpp)
-# if(TARGET ${PROJECT_NAME}-test)
-#   target_link_libraries(${PROJECT_NAME}-test ${PROJECT_NAME})
-# endif()
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  # the following line skips the linter which checks for copyrights
+  # comment the line when a copyright and license is added to all source files
+  set(ament_cmake_copyright_FOUND TRUE)
+  # the following line skips cpplint (only works in a git repo)
+  # comment the line when this package is in a git repo and when
+  # a copyright and license is added to all source files
+  set(ament_cmake_cpplint_FOUND TRUE)
+  ament_lint_auto_find_test_dependencies()
+endif()
 
-## Add folders to be run by python nosetests
-# catkin_add_nosetests(test)
+ament_package()

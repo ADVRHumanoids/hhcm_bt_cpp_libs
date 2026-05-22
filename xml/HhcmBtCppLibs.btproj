@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" project_name="HhcmBtCppLibs">
+    <!-- Description of Node Models (used by Groot) -->
+    <TreeNodesModel>
+        <Action ID="TFToBBNode" editable="true">
+            <input_port name="ref_frame" type="std::string"/>
+            <input_port name="target_frame" type="std::string"/>
+            <output_port name="transform" type="tf2::Stamped<tf2::Transform>"/>
+        </Action>
+        <Action ID="TFFromBBNode" editable="true">
+            <input_port name="transform" type="tf2::Stamped<tf2::Transform>"/>
+        </Action>
+        <Action ID="PrintBBEntryNodeJointState" editable="true">
+            <input_port name="entry" type="sensor_msgs::msg::JointState"/>
+        </Action>
+        <Action ID="PrintBBEntryNodeArray3" editable="true">
+            <input_port name="entry" type="std::array<double,3>"/>
+        </Action>
+    </TreeNodesModel>
+</root>
