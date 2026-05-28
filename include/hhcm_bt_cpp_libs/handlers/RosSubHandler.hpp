@@ -21,6 +21,7 @@ public:
     RosSubHandler(    
         std::shared_ptr<rclcpp::Node> node, 
         const std::string& topic_name, 
+        const rclcpp::QoS& qos,
         const std::string& port_name, 
         BT::Blackboard::Ptr blackboard)     
         :  topic_name_(topic_name), port_name_(port_name), blackboard_(blackboard)
@@ -28,7 +29,7 @@ public:
         using std::placeholders::_1;
         sub_ = node->create_subscription<SubMsgType>(
             topic_name_, 
-            rclcpp::QoS(10),
+            qos,
             std::bind(&RosSubHandler::clbk, this, _1)
         );
 
