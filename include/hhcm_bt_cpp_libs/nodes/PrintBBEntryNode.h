@@ -9,7 +9,7 @@ template<typename Type>
 class PrintBBEntryNode : public BT::SyncActionNode
 {
 public:
-    PrintBBEntryNode<Type>(const std::string& name, const BT::NodeConfig& config)
+    PrintBBEntryNode(const std::string& name, const BT::NodeConfig& config)
         : BT::SyncActionNode(name, config)
     {}
     
@@ -26,8 +26,8 @@ public:
             std::cout << "[" << name() << "] entry value is: " << val_exp.value() << std::endl;
         } else {
             std::cout << "[" << name() << "] no variable found " << std::endl;
-
         }
+        
         return BT::NodeStatus::SUCCESS;
     }
 };
