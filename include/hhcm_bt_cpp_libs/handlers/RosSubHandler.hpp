@@ -37,10 +37,10 @@ public:
         
     };
 
-    bool wait_for_message(std::shared_ptr<rclcpp::Node> node, double timeout_sec = 0.0)
+    bool wait_for_message(std::shared_ptr<rclcpp::Node> node, double timeout_sec = -1.0)
     {
         RCLCPP_INFO(node->get_logger(),
-                    "Waiting for message on topic %s",
+                    "Waiting for message on topic %s...",
                     topic_name_.c_str());
 
         rclcpp::Rate rate(100);
@@ -52,7 +52,7 @@ public:
 
             if (msg_arrived)
             {
-                RCLCPP_INFO(node->get_logger(), "Message received");
+                RCLCPP_INFO(node->get_logger(), "... message received");
                 return true;
             }
 
