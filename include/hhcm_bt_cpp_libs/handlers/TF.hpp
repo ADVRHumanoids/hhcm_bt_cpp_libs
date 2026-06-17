@@ -42,10 +42,10 @@ public:
 
     bool get_TF(const std::pair<std::string, std::string>& key, 
         tf2::Stamped<tf2::Transform> &transform,
-        const double &timeout = 1);
+        const double &too_old_thresh = 1.0);
     bool get_TF(const std::string& from, const std::string& to, 
         tf2::Stamped<tf2::Transform> &transform, 
-        const double &timeout = 1);
+        const double &too_old_thresh = 1.0);
     
 private:
     std::shared_ptr<const rclcpp::Clock> clock_;

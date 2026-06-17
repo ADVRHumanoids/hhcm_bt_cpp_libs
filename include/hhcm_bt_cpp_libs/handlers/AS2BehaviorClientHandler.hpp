@@ -64,7 +64,6 @@ public:
     virtual typename AS2BehaviorActionI<ActionType>::ResultStatus get_result_status() const = 0;
     virtual typename std::shared_ptr<const typename ActionType::Result> get_last_result() const = 0;
 
-    virtual bool goal_in_progress() const = 0;
     virtual std::shared_ptr<const typename ActionType::Goal> get_current_goal() const = 0;
 
 protected:
@@ -144,6 +143,11 @@ public:
 
     virtual std::shared_ptr<const typename ActionType::Result>
     get_last_result() const = 0;
+
+    /*
+    * if last result state is waiting
+    */
+    virtual bool in_execution() const = 0;
 
     virtual std::shared_ptr<const as2_msgs::msg::BehaviorStatus>
     get_last_status() const = 0;
@@ -275,11 +279,7 @@ public:
 
         current_goal_msg_ = std::make_shared<typename ActionType::Goal>(goal_msg);
         last_goal_acceptance_status_ = AS2BehaviorActionI<ActionType>::GoalAcceptanceStatus::WAITING;
-        {
-            std::lock_guard<std::mutex> lock(result_mutex_);
-            last_result_status_ = AS2BehaviorActionI<ActionType>::ResultStatus::WAITING;
-            last_result_msg_.reset();
-        }
+
         return true;
     };
 
@@ -289,18 +289,18 @@ public:
         std::lock_guard<std::mutex> lock(goal_mutex_);
         return last_goal_acceptance_status_;
     };
-    bool goal_in_progress() const override
-    {
-        std::lock_guard<std::mutex> lock(goal_mutex_);
-        return last_goal_acceptance_status_ == AS2BehaviorActionI<ActionType>::GoalAcceptanceStatus::WAITING ||
-            last_goal_acceptance_status_ == AS2BehaviorActionI<ActionType>::GoalAcceptanceStatus::ACCEPTED;
-    }
+
 
     typename AS2BehaviorActionI<ActionType>::ResultStatus
     get_result_status() const override
     {
         std::lock_guard<std::mutex> lock(result_mutex_);
         return last_result_status_;
+    }
+    bool in_execution() const override
+    {
+        std::lock_guard<std::mutex> lock(result_mutex_);
+        return last_result_status_ == AS2BehaviorActionI<ActionType>::ResultStatus::WAITING;
     }
 
     std::shared_ptr<const typename ActionType::Goal> get_current_goal() const override
@@ -447,7 +447,12 @@ public:
         if (!modify_future_.valid())
             return AS2BehaviorModifyI<ActionType>::ResultStatus::INVALID;
 
-        if (modify_future_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+        auto modify_future_status = modify_future_.wait_for(std::chrono::seconds(0));
+        if (modify_future_status ==  std::future_status::deferred) {
+            std::cerr << "Strange, ROS async are not deferred usually\n";
+            return AS2BehaviorModifyI<ActionType>::ResultStatus::WAITING;
+        }
+        if (modify_future_status != std::future_status::ready)
             return AS2BehaviorModifyI<ActionType>::ResultStatus::WAITING;
 
         /* this is the same type of the standard response for the serviceresponse part of the 
@@ -480,6 +485,11 @@ protected:
         } else {
             goal_handle_ = gh;
             last_goal_acceptance_status_ = AS2BehaviorActionI<ActionType>::GoalAcceptanceStatus::ACCEPTED;
+            {
+                std::lock_guard<std::mutex> lock(result_mutex_);
+                last_result_status_ = AS2BehaviorActionI<ActionType>::ResultStatus::WAITING;
+                last_result_msg_.reset();
+            }
         }
     }
 
@@ -526,7 +536,7 @@ protected:
         }
 
         {
-            std::lock_guard<std::mutex> lock(goal_mutex_);  // missing
+            std::lock_guard<std::mutex> lock(goal_mutex_);
             goal_handle_.reset();
             current_goal_msg_.reset();
             last_goal_acceptance_status_ = AS2BehaviorActionI<ActionType>::GoalAcceptanceStatus::INVALID;

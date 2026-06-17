@@ -38,15 +38,15 @@ bool TF::add_TF(const std::pair<std::string, std::string> & key ) {
 
 bool TF::get_TF(const std::string& from, const std::string& to, 
     tf2::Stamped<tf2::Transform> &transform, 
-    const double &timeout) {
+    const double &too_old_thresh) {
     
     std::pair<std::string, std::string> key = std::make_pair(from, to);
-    return get_TF(key, transform, timeout);
+    return get_TF(key, transform, too_old_thresh);
 }
 
 bool TF::get_TF(const std::pair<std::string, std::string>& key, 
     tf2::Stamped<tf2::Transform> &transform,
-    const double &timeout) {
+    const double &too_old_thresh) {
 
     auto it = x_T_x.find(key);
 
@@ -70,17 +70,15 @@ bool TF::get_TF(const std::pair<std::string, std::string>& key,
 
     rclcpp::Duration diff = now - transform_time;
 
-    if (timeout > 0 && diff > rclcpp::Duration::from_seconds(timeout) ) {
-        if (key.first.compare("laser") != 0 && key.second.compare("laser") != 0) {
-            std::cerr << std::format(
-                "TF::getTf ERROR: pair '{}, {}' has too old stamp: now({}s), tf_stamp({}s), diff({}s)\n",
-                key.first,
-                key.second,
-                now.seconds(),
-                transform_time.seconds(),
-                diff.seconds()
-            );
-        }
+    if (too_old_thresh > 0 && diff > rclcpp::Duration::from_seconds(too_old_thresh) ) {
+        std::cerr << std::format(
+            "TF::getTf ERROR: pair '{}, {}' has too old stamp: now({}s), tf_stamp({}s), diff({}s)\n",
+            key.first,
+            key.second,
+            now.seconds(),
+            transform_time.seconds(),
+            diff.seconds()
+        );
         return false;
     }
 
