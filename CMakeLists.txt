@@ -23,9 +23,6 @@ find_package(std_srvs REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 
-find_package(as2_msgs)
-
-
 ###########
 ## Build ##
 ###########
@@ -53,7 +50,6 @@ target_include_directories(${PROJECT_NAME}_TF
     $<INSTALL_INTERFACE:include>
 )
 
-
 add_library(${PROJECT_NAME}_TF_node SHARED
     src/nodes/TFNode.cpp
 )
@@ -66,23 +62,17 @@ target_include_directories(${PROJECT_NAME}_TF_node
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-add_library(${PROJECT_NAME}_AS2_behavior_client_takeoff_handler SHARED
-    src/handlers/AS2BehaviorClientTakeoffHandler.cpp
+add_library(${PROJECT_NAME}_joy_checks SHARED
+  src/nodes/joy_button_pressed_check.cpp
+  src/nodes/joy_axis_moved_check.cpp
 )
-ament_target_dependencies(${PROJECT_NAME}_AS2_behavior_client_takeoff_handler
-    rclcpp
-    rclcpp_action
-    std_srvs
-    as2_msgs
+ament_target_dependencies(${PROJECT_NAME}_joy_checks
+  sensor_msgs
 )
-target_link_libraries(${PROJECT_NAME}_AS2_behavior_client_takeoff_handler
-    behaviortree_cpp::behaviortree_cpp
+target_link_libraries(${PROJECT_NAME}_joy_checks
+  behaviortree_cpp::behaviortree_cpp
 )
-target_include_directories(${PROJECT_NAME}_AS2_behavior_client_takeoff_handler
-  PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
- 
+list(APPEND LIBS ${PROJECT_NAME}_joy_checks)
 
 #############
 ## Install ##
@@ -92,13 +82,7 @@ install(
   TARGETS
     ${PROJECT_NAME}_TF
     ${PROJECT_NAME}_TF_node
-  EXPORT export_${PROJECT_NAME}
-  DESTINATION lib
-)
-
-install(
-  TARGETS
-    ${PROJECT_NAME}_AS2_behavior_client_takeoff_handler
+    ${PROJECT_NAME}_joy_checks
   EXPORT export_${PROJECT_NAME}
   DESTINATION lib
 )

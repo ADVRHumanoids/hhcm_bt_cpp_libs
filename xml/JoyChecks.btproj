@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" project_name="JoyChecks">
+    <!-- Description of Node Models (used by Groot) -->
+    <TreeNodesModel>
+        <Condition ID="JoyButtonPressedCheck" editable="false">
+            <input_port name="joy_msg" default="{joy_msg}" type="sensor_msgs::msg::joy"/>
+            <input_port name="btn_index" default="0" type="uint"/>
+        </Condition>
+        <Condition ID="JoyAxisMovedCheck" editable="false">
+            <input_port name="joy_msg" default="{joy_msg}" type="sensor_msgs::msg::joy"/>
+            <input_port name="ax_index" default="0" type="uint"/>
+            <input_port name="threshold" default="0.001" type="float"/>
+        </Condition>
+    </TreeNodesModel>
+</root>
