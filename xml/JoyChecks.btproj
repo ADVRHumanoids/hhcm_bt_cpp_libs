@@ -6,6 +6,10 @@
             <input_port name="joy_msg" default="{joy_msg}" type="sensor_msgs::msg::joy"/>
             <input_port name="btn_index" default="0" type="uint"/>
         </Condition>
+        <Condition ID="JoyButtonsPressedCheck" editable="false">
+            <input_port name="joy_msg" default="{joy_msg}" type="sensor_msgs::msg::joy"/>
+            <input_port name="btn_indeces" default="0;1;2" type="std::vector<int>"/>
+        </Condition>
         <Condition ID="JoyAxisMovedCheck" editable="false">
             <input_port name="joy_msg" default="{joy_msg}" type="sensor_msgs::msg::joy"/>
             <input_port name="ax_index" default="0" type="uint"/>

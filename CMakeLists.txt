@@ -64,6 +64,7 @@ target_include_directories(${PROJECT_NAME}_TF_node
 
 add_library(${PROJECT_NAME}_joy_checks SHARED
   src/nodes/joy_button_pressed_check.cpp
+  src/nodes/joy_buttons_pressed_check.cpp
   src/nodes/joy_axis_moved_check.cpp
 )
 ament_target_dependencies(${PROJECT_NAME}_joy_checks
